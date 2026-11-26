@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Launchlens — Protocol launch radar</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="../data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#board-title">Skip to radar board</a>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="./index.html" aria-label="Launchlens home">
+        <span class="logomark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 27a11 11 0 1 1 11-11M16 22a6 6 0 1 1 6-6M16 16l10-10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="16" r="2" fill="currentColor"/><circle cx="27" cy="5" r="1.5" fill="currentColor"/></svg>
+        </span>
+        <span>launch<span class="mint">lens</span></span>
+      </a>
+      <span class="top-divider"></span><span class="workbench">RESEARCH WORKBENCH</span>
+      <div class="top-actions">
+        <span class="offline"><i></i> OFFLINE SNAPSHOT</span>
+        <button type="button" class="subtle" id="method">Methodology</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-main">
+        <div class="eyebrow"><span class="scanline"></span> DEFI RESEARCH <b>/</b> DISCOVERY</div>
+        <h1 id="hero-title">Token launch radar<span>.</span></h1>
+        <p>Find protocols with no token record, trace their implied value, and check how to enter and exit before risking capital.</p>
+      </div>
+      <div class="hero-facts" aria-label="Snapshot information">
+        <div class="eyebrow">DATA CUT <span class="fact-right">UTC</span></div>
+        <div class="snapshot-date" id="snapshot-date">—</div>
+        <div class="hero-foot"><span>DefiLlama protocol snapshot</span><span id="universe"></span></div>
+        <div class="ticks" aria-hidden="true"></div>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="board" aria-labelledby="board-title">
+        <div class="board-head">
+          <div><div class="eyebrow"><span class="section-num">01</span> / PROTOCOL INDEX</div><h2 id="board-title" tabindex="-1">Radar board</h2></div>
+          <button id="reset" type="button" class="subtle">Reset filters</button>
+        </div>
+        <div class="lenses" id="lenses" role="group" aria-label="Token record filter">
+          <button type="button" data-lens="candidate" aria-pressed="true">Candidates <span></span></button>
+          <button type="button" data-lens="all" aria-pressed="false">All ranked <span></span></button>
+          <button type="button" data-lens="recorded" aria-pressed="false">Token recorded <span></span></button>
+          <button type="button" data-lens="reference" aria-pressed="false">Reference only <span></span></button>
+        </div>
+        <div class="filters" aria-label="Refine protocol results">
+          <label><span>Find protocol</span><input id="query" type="search" placeholder="Name or ticker"></label>
+          <label><span>Category</span><select id="category"><option value="">All categories</option></select></label>
+          <label><span>Chain</span><select id="chain"><option value="">All chains</option></select></label>
+          <label><span>TVL / scope</span><select id="scope"><option value="">Any size</option><option value="early">Below floor</option><option value="floor">At / above floor</option><option value="small">Under $20M</option><option value="large">$100M and up</option><option value="watch">Watchlist only</option></select></label>
+        </div>
+        <div class="table-meta"><span role="status" aria-live="polite" id="results">Loading snapshot…</span><span id="selection"></span></div>
+        <div class="table-wrap">
+          <table aria-label="Ranked protocols">
+            <thead><tr>
+              <th scope="col" data-key="rank"><button type="button" data-sort="rank">#</button></th>
+              <th scope="col" data-key="name"><button type="button" data-sort="name">Protocol</button></th>
+              <th scope="col" class="chain-col">Chain</th>
+              <th scope="col" data-key="tvl_usd" class="num tvl-col"><button type="button" data-sort="tvl_usd">TVL</button></th>
+              <th scope="col" data-key="change_7d" class="num move-col"><button type="button" data-sort="change_7d">7D TVL</button></th>
+              <th scope="col" data-key="implied_value_usd" class="num value-col"><button type="button" data-sort="implied_value_usd">Implied USD</button></th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden><strong>No matching protocols</strong><p>Try a different chain, category, or token-record filter.</p><button id="empty-reset" class="subtle" type="button">Clear filters</button></div>
+        </div>
+        <div class="pagination"><button id="prev" type="button" class="subtle">Previous</button><span id="pages"></span><button id="next" type="button" class="subtle">Next</button></div>
+      </section>
+      <aside class="sidebar" aria-label="Research context">
+        <section class="side-card">
+          <div class="eyebrow"><span class="section-num">02</span> / SIGNAL CONTEXT</div>
+          <h2>Coverage map</h2>
+          <div id="coverage"></div>
+          <p class="fine">Missing token metadata is a research lead, not proof that a token doesn’t exist.</p>
+        </section>
+        <section class="side-card scout">
+          <div class="eyebrow amber"><span class="small-diamond"></span> EARLY DISCOVERY</div>
+          <div class="scout-number" id="early-count">—</div>
+          <p>No-token-record candidates below the <strong id="floor-label">watchlist floor</strong>.</p>
+          <button id="show-early" class="strong" type="button">Explore below floor</button>
+        </section>
+        <section class="side-card key">
+          <div class="eyebrow"><span class="section-num">03</span> / VALUATION KEY</div>
+          <h2>A model, not a quote</h2>
+          <p>TVL × peer multiple, adjusted for weekly TVL change and tracking history.</p>
+        </section>
+      </aside>
+    </div>
+    <footer>Protocol estimates, not prices, eligibility, or investment advice.</footer>
+    <noscript>This offline dashboard needs JavaScript to read its generated data.</noscript>
+  </main>
+  <dialog id="dialog" aria-labelledby="detail-title">
+    <div class="dialog-inner">
+      <button class="subtle close" id="close" type="button" aria-label="Close detail">Close <span aria-hidden="true">×</span></button>
+      <div id="detail"></div>
+    </div>
+  </dialog>
+</body>
+</html>
